@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell(cd c:\\\\dev\\\\churn\\\\churn_v2\\\\churn_v2; $env:PYTHONUTF8=1; python train_xgboost.py 2>&1)",
-      "PowerShell(winget install --id GitHub.cli --silent 2>&1)"
-    ]
-  }
-}
