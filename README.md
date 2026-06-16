@@ -1,45 +1,62 @@
-# Overview
+# 🛢️ Oil Well Location Optimization Pipeline — Apache Airflow
 
-Welcome to Astronomer! This project was generated after you ran 'astro dev init' using the Astronomer CLI. This readme describes the contents of the project, as well as how to run Apache Airflow on your local machine.
+A complete Machine Learning pipeline orchestrated with **Apache Airflow** via **Astronomer**, designed to identify the most profitable regions for new oil well drilling with a USD 100M budget.
 
-Astronomer is the best place to host Apache Airflow -- try it out with a free trial at [astronomer.io](https://www.astronomer.io/).
+## 🎯 Objective
 
-# Project Contents
+Automate the full analysis workflow — from data collection across exploration points to a final ROI report by region — with weekly scheduled execution and monitoring via Airflow.
 
-Your Astro project contains the following files and folders:
+## 🔁 Pipeline (DAG: `petroleo_pipeline`)
 
-- dags: This folder contains the Python files for your Airflow DAGs. By default, this directory includes one example DAG:
-  - `example_astronauts`: This DAG shows a simple ETL pipeline example that queries the list of astronauts currently in space from the Open Notify API and prints a statement for each astronaut. The DAG uses the TaskFlow API to define tasks in Python, and dynamic task mapping to dynamically print a statement for each astronaut. For more on how this DAG works, see our [Getting started tutorial](https://docs.astronomer.io/learn/get-started-with-airflow).
-- Dockerfile: This file contains a versioned Astro Runtime Docker image that provides a differentiated Airflow experience. If you want to execute other commands or overrides at runtime, specify them here.
-- include: This folder contains any additional files that you want to include as part of your project. It is empty by default.
-- packages.txt: Install OS-level packages needed for your project by adding them to this file. It is empty by default.
-- requirements.txt: Install Python packages needed for your project by adding them to this file. It is empty by default.
-- plugins: Add custom or community plugins for your project to this file. It is empty by default.
-- airflow_settings.yaml: Use this local-only file to specify Airflow Connections, Variables, and Pools instead of entering them in the Airflow UI as you develop DAGs in this project.
+```
+collect_data → clean_data → train_model → 
+select_best_wells → calculate_risk → generate_report
+```
 
-# Deploy Your Project Locally
+| Task | Description |
+|---|---|
+| `coletar_dados` | Collects data from 500 exploration points (depth, pressure, volume, cost) |
+| `limpar_dados` | Removes nulls and invalid values — ensures data quality |
+| `treinar_modelo` | Trains a regression model (Scikit-learn) to estimate reserve volumes |
+| `selecionar_melhores_pocos` | Selects the top 200 wells by predicted volume and calculates ROI |
+| `calcular_risco` | Risk analysis via bootstrap simulation (1,000 iterations) — approves regions with < 2.5% probability of loss |
+| `gerar_relatorio` | Generates final report with average ROI per region |
 
-1. Start Airflow on your local machine by running 'astro dev start'.
+## 📊 Results
 
-This command will spin up 4 Docker containers on your machine, each for a different Airflow component:
+- **200 wells selected** out of 500 analyzed
+- **Average ROI: ~165%** per region
+- **Probability of loss: 0.00%** — investment approved ✅
+- **ROI by region:**
+  - Region A: 166.5%
+  - Region B: 164.6%
+  - Region C: 166.7%
 
-- Postgres: Airflow's Metadata Database
-- Webserver: The Airflow component responsible for rendering the Airflow UI
-- Scheduler: The Airflow component responsible for monitoring and triggering tasks
-- Triggerer: The Airflow component responsible for triggering deferred tasks
+## 🛠️ Stack
 
-2. Verify that all 4 Docker containers were created by running 'docker ps'.
+`Apache Airflow` · `Astronomer` · `Python` · `Scikit-learn` · `Pandas` · `NumPy` · `Docker`
 
-Note: Running 'astro dev start' will start your project with the Airflow Webserver exposed at port 8080 and Postgres exposed at port 5432. If you already have either of those ports allocated, you can either stop your existing Docker containers or change the port.
+## 🗂️ Project Structure
 
-3. Access the Airflow UI for your local Airflow project. To do so, go to http://localhost:8080/ and log in with 'admin' for both your Username and Password.
+```
+dags/
+  dag_petroleo.py     # Main DAG with 6 tasks
+tests/
+  dags/               # DAG tests
+requirements.txt      # scikit-learn, pandas, numpy
+Dockerfile            # Astro Runtime
+```
 
-You should also be able to access your Postgres Database at 'localhost:5432/postgres'.
+## ▶️ How to Run
 
-# Deploy Your Project to Astronomer
+**Via Astronomer (recommended):**
+1. Go to [astronomer.io](https://astronomer.io) and create a free account
+2. Create a new project and upload this repository
+3. Click "Start Test Deployment" and run each task
 
-If you have an Astronomer account, pushing code to a Deployment on Astronomer is simple. For deploying instructions, refer to Astronomer documentation: https://docs.astronomer.io/cloud/deploy-code/
+**Schedule:** `@weekly` — runs automatically every week
 
-# Contact
+## 🔗 Related Projects
 
-The Astronomer CLI is maintained with love by the Astronomer team. To report a bug or suggest a change, reach out to our support.
+- [churn](https://github.com/laaurasaporski/churn) — Churn Prediction with MLflow, Random Forest, XGBoost and Prophet
+- [seguro_sql](https://github.com/laaurasaporski/seguro_sql) — SQL Analytics Pipeline for the insurance sector using DuckDB
